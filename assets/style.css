@@ -57,6 +57,8 @@ html.is-cover,
 html.is-cover body { overflow: hidden; height: 100%; overscroll-behavior: none; }
 html.is-cover .fab,
 html.is-cover .tabbar { display: none; }
+/* 脚本没接管时（旧缓存），按钮点了不会有反应，直接藏起来 */
+html.no-boot .enter { display: none; }
 
 .wrap {
   width: 100%;
@@ -144,6 +146,11 @@ html.is-cover .tabbar { display: none; }
   display: block;
 }
 
+/* 320 一档的窄屏：标题第二行会贴满左右边，收一档字号留出呼吸 */
+@media (max-width: 340px) {
+  .hero h1 { font-size: 25px; }
+}
+
 .hero__meta {
   display: flex;
   flex-wrap: wrap;
@@ -159,6 +166,11 @@ html.is-cover .tabbar { display: none; }
   font-size: 12.5px;
   color: rgba(246, 251, 252, 0.66);
   letter-spacing: 0.02em;
+}
+
+/* 320 一档：四个城市名一行放不下，收一档字号 */
+@media (max-width: 340px) {
+  .hero__route { font-size: 11px; letter-spacing: 0; }
 }
 
 .hero__meta .dash {

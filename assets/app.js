@@ -1601,10 +1601,24 @@
   function registerSW() {
     if (!("serviceWorker" in navigator)) return;
     if (location.protocol === "file:") return;
+
+    /* 页面本来就有旧版缓存在跑，新版本接管时自动刷一次，
+       否则会出现「新页面 + 旧脚本」的错配（点了没反应那种） */
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) return; // 第一次安装不算「更新」，不刷新
+      /* 正在填表单时不刷新，免得刚记的一笔白填 */
+      if (document.querySelector('.sheet[data-open="true"]')) return;
+      if (sessionStorage.getItem("arg.sw.reload")) return;
+      sessionStorage.setItem("arg.sw.reload", "1");
+      location.reload();
+    });
+
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
   function init() {
+    window.__ARG_BOOTED = true;
     initCover();
     initHero();
     renderMap();

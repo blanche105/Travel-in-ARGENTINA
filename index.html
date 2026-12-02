@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>往南，一直走到世界的尽头 · 阿根廷 2027</title>
+<title>奔赴南美，从瀑布冰川到世界尽头 · 阿根廷 2027</title>
 <meta name="description" content="1 月 29 日到 2 月 10 日，阿根廷 12 天 11 晚：布宜诺斯艾利斯、巴塔哥尼亚的冰川与乌斯怀亚、伊瓜苏瀑布。含交通、天气、每日行程和旅行账本。">
 <meta name="theme-color" content="#0c2229">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,14 +22,14 @@
     <img src="images/hero.webp" alt="佩里托莫雷诺冰川的冰墙" width="1400" height="933" fetchpriority="high" decoding="async">
   </div>
   <div class="hero__inner">
-    <p class="hero__eyebrow" id="heroEyebrow">阿根廷 · 2027 年 1 月</p>
-    <h1>往南，<em>一直走到世界的尽头</em></h1>
+    <p class="hero__eyebrow" id="heroEyebrow">阿根廷 · 2027 年 1–2 月 · 春节旅程</p>
+    <h1>奔赴南美，<em>从瀑布冰川到世界尽头</em></h1>
     <div class="hero__meta">
       <span id="heroRange">1月29日 — 2月10日</span>
       <span class="dash" aria-hidden="true"></span>
       <span id="heroDur">12天11晚</span>
     </div>
-    <p class="hero__route">布宜诺斯艾利斯 · 巴塔哥尼亚 · 伊瓜苏</p>
+    <p class="hero__route">布宜诺斯艾利斯 · 埃尔卡拉法特 · 乌斯怀亚 · 伊瓜苏</p>
     <button class="count" id="countdown" type="button" hidden>
       <span class="count__k" id="countK">下一段</span>
       <span class="count__row" id="countRow">
@@ -415,5 +415,14 @@
 <script src="assets/spots.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script>
+/* 兜底：如果脚本没能接管页面（常见于手机上还留着旧版缓存的脚本），
+   1.8 秒后自动解开封面的滚动锁定，正文照常可以看，不至于停在一张图上点不动。 */
+setTimeout(function () {
+  if (window.__ARG_BOOTED) return;
+  document.documentElement.classList.remove("is-cover");
+  document.documentElement.classList.add("no-boot");
+}, 1800);
+</script>
 </body>
 </html>
