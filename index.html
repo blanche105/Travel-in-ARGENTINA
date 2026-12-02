@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>往南，一直走到世界的尽头 · 阿根廷 2027</title>
+<meta name="description" content="1 月 29 日到 2 月 10 日，阿根廷 12 天 11 晚：布宜诺斯艾利斯、巴塔哥尼亚的冰川与乌斯怀亚、伊瓜苏瀑布。含交通、天气、每日行程和旅行账本。">
+<meta name="theme-color" content="#0c2229">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="阿根廷">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" as="image" href="images/hero.webp">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="hero__media">
+    <img src="images/hero.webp" alt="佩里托莫雷诺冰川的冰墙" width="1400" height="933" fetchpriority="high" decoding="async">
+  </div>
+  <div class="hero__inner">
+    <p class="hero__eyebrow" id="heroEyebrow">阿根廷 · 2027 年 1 月</p>
+    <h1>往南，<em>一直走到世界的尽头</em></h1>
+    <div class="hero__meta">
+      <span id="heroRange">1月29日 — 2月10日</span>
+      <span class="dash" aria-hidden="true"></span>
+      <span id="heroDur">12天11晚</span>
+    </div>
+    <p class="hero__route">布宜诺斯艾利斯 · 巴塔哥尼亚 · 伊瓜苏</p>
+    <button class="nextcard" id="nextCard" type="button" hidden>
+      <span class="nextcard__icon" aria-hidden="true">✈</span>
+      <span class="nextcard__body">
+        <span class="nextcard__k" id="nextK">下一段</span>
+        <span class="nextcard__v" id="nextV"></span>
+      </span>
+      <span class="nextcard__t" id="nextT"></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- 行程概览 -->
+  <section class="sec" id="overview">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>行程概览</h2>
+        <p>三段航线，一个国家</p>
+      </div>
+      <div class="map" id="map"></div>
+      <p class="hint">城市位置按经纬度绘制，比例已按纬度校正。点城市名可直接在手机地图里打开。</p>
+    </div>
+  </section>
+
+  <!-- 交通 -->
+  <section class="sec" id="transport">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>交通</h2>
+        <p>只列航班，共 9 程</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="航班类别">
+        <button role="tab" id="tabIntl" aria-selected="true" aria-controls="flights" data-tab="intl">国际 4 程</button>
+        <button role="tab" id="tabDom" aria-selected="false" aria-controls="flights" data-tab="dom">境内 5 程</button>
+      </div>
+      <div class="flist" id="flights" role="tabpanel"></div>
+      <p class="transfer" id="transferNote"></p>
+    </div>
+  </section>
+
+  <!-- 目的地 -->
+  <section class="sec" id="cities">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>目的地</h2>
+        <p>左右滑动，点开看一座城</p>
+      </div>
+    </div>
+    <div class="rail" id="cityRail"></div>
+    <div class="wrap">
+      <p class="hint">四座城，两种气候：南边穿冲锋衣，北边带防晒。</p>
+    </div>
+  </section>
+
+  <!-- 天气 -->
+  <section class="sec" id="weather">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>天气</h2>
+        <p>当地时间</p>
+      </div>
+      <div class="wgrid" id="wgrid"></div>
+      <div class="wfoot">
+        <span id="wfootState">正在取天气…</span>
+        <button type="button" id="wRefresh">刷新</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 每日行程 -->
+  <section class="sec" id="days">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>每日行程</h2>
+        <p>Day 0 是出发那天</p>
+      </div>
+    </div>
+    <div class="dayrail" id="dayRail"></div>
+    <div class="wrap">
+      <div class="daypanel" id="dayPanel"></div>
+    </div>
+  </section>
+
+  <!-- 美食清单 -->
+  <section class="sec" id="foods">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>美食清单</h2>
+        <p>粘贴地图链接就能存</p>
+      </div>
+      <form class="foodform" id="foodForm">
+        <input id="foodInput" type="url" inputmode="url" autocomplete="off"
+               placeholder="粘贴 Google 地图链接，例如 maps.app.goo.gl/…">
+        <button class="btn btn--solid" type="submit" style="flex:none">存下</button>
+      </form>
+      <ul class="foodlist" id="foodList"></ul>
+    </div>
+  </section>
+
+  <!-- 出发前待办 -->
+  <section class="sec" id="todos">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>出发前待办</h2>
+        <p>只存这台设备</p>
+      </div>
+      <form class="foodform" id="todoForm">
+        <input id="todoInput" type="text" autocomplete="off" placeholder="要办的事，比如：换汇、订冰川团">
+        <button class="btn btn--solid" type="submit" style="flex:none">添加</button>
+      </form>
+      <ul class="checklist" id="todoList"></ul>
+    </div>
+  </section>
+
+  <!-- 实用贴士 -->
+  <section class="sec" id="tips">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>实用贴士</h2>
+        <p>可删可加</p>
+      </div>
+      <div id="tipList"></div>
+      <form class="foodform" id="tipForm" style="margin-top:12px">
+        <input id="tipInput" type="text" autocomplete="off" placeholder="补充一条，比如：地铁要买 SUBE 卡">
+        <button class="btn" type="submit" style="flex:none">添加</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 旅行小会计 -->
+  <section class="sec" id="ledger">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>旅行小会计</h2>
+        <p>XH 和 YX，各算各的</p>
+      </div>
+      <div class="money">
+        <div class="summary" id="moneySummary"></div>
+        <div class="card" id="chartCard"></div>
+        <div class="card" id="pocketCard"></div>
+        <div class="card" id="expListCard"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn--sm" id="btnExchange" type="button">记一笔换汇</button>
+        <button class="btn btn--sm" id="btnExport" type="button">导出备份</button>
+        <button class="btn btn--sm" id="btnImport" type="button">导入备份</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+      <p class="hint" id="ledgerHint">账本只存在这台手机的浏览器里，不上传任何服务器。换手机前记得导出。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><b>阿根廷 · 2027</b>　12 天 11 晚，两个人。</p>
+    <p>航班时间与机场以出票信息为准；境内航班班次、登机口可能调整，出发前再确认一次。</p>
+    <p class="credits" id="credits"></p>
+  </div>
+</footer>
+
+<button class="fab" id="fab" type="button" aria-label="记一笔">＋</button>
+
+<!-- 城市详情 -->
+<div class="sheet" id="citySheet" role="dialog" aria-modal="true" aria-label="城市介绍">
+  <div class="sheet__bar">
+    <h2 id="citySheetTitle">城市</h2>
+    <button class="sheet__close" type="button" data-close aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet__body" id="citySheetBody"></div>
+</div>
+
+<!-- 记一笔 -->
+<div class="sheet" id="expSheet" role="dialog" aria-modal="true" aria-label="记一笔">
+  <div class="sheet__bar">
+    <h2 id="expSheetTitle">记一笔</h2>
+    <button class="sheet__close" type="button" data-close aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet__body">
+    <form class="form" id="expForm">
+      <div class="field">
+        <label for="expDate">日期</label>
+        <input class="input" id="expDate" type="date" required>
+      </div>
+
+      <div class="field">
+        <label>类别</label>
+        <div class="chips" id="catChips"></div>
+      </div>
+
+      <div class="field" id="subField" hidden>
+        <label>细分</label>
+        <div class="chips" id="subChips"></div>
+      </div>
+
+      <div class="field">
+        <label for="expAmount">金额</label>
+        <div class="amtrow">
+          <input class="input input--num" id="expAmount" type="number" inputmode="decimal"
+                 step="0.01" min="0" placeholder="0" required>
+          <div class="seg" id="curSeg" style="flex:none;width:186px">
+            <button type="button" data-cur="ARS" aria-pressed="true">比索</button>
+            <button type="button" data-cur="USD" aria-pressed="false">美元</button>
+            <button type="button" data-cur="CNY" aria-pressed="false">人民币</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field" id="rateField">
+        <label for="expRate">汇率（1 单位外币 = 多少人民币）</label>
+        <input class="input" id="expRate" type="number" inputmode="decimal" step="0.000001" min="0">
+        <p class="hintrow" id="rateHint"></p>
+      </div>
+
+      <div class="field">
+        <label>谁付的钱</label>
+        <div class="seg" id="payerSeg">
+          <button type="button" data-payer="XH" aria-pressed="false">XH</button>
+          <button type="button" data-payer="YX" aria-pressed="false">YX</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>这笔算谁的</label>
+        <div class="seg" id="bearSeg">
+          <button type="button" data-bear="both" aria-pressed="false">两人平摊</button>
+          <button type="button" data-bear="XH" aria-pressed="false">只算 XH</button>
+          <button type="button" data-bear="YX" aria-pressed="false">只算 YX</button>
+        </div>
+        <p class="hintrow">默认只算付钱的那个人；一起花的再改成「两人平摊」。</p>
+      </div>
+
+      <div class="field">
+        <label>支付账户</label>
+        <div class="seg" id="acctSeg">
+          <button type="button" data-acct="cash" aria-pressed="true">现金</button>
+          <button type="button" data-acct="card" aria-pressed="false">信用卡</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="expNote">备注（可不填）</label>
+        <input class="input" id="expNote" type="text" placeholder="比如：烤肉 + 一瓶酒">
+      </div>
+    </form>
+    <div class="formfoot">
+      <button class="btn" type="button" id="expCancel">取消</button>
+      <button class="btn btn--solid" type="button" id="expSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 换汇 -->
+<div class="sheet" id="fxSheet" role="dialog" aria-modal="true" aria-label="记换汇">
+  <div class="sheet__bar">
+    <h2>记一笔换汇</h2>
+    <button class="sheet__close" type="button" data-close aria-label="关闭">✕</button>
+  </div>
+  <div class="sheet__body">
+    <form class="form" id="fxForm">
+      <p class="hintrow" style="margin:0">
+        每次换钱记一笔，系统就知道你手里有多少现金、这些比索实际花了多少人民币。
+        之后用现金付款时，会自动带出这笔成本汇率。
+      </p>
+
+      <div class="field">
+        <label for="fxDate">日期</label>
+        <input class="input" id="fxDate" type="date" required>
+      </div>
+
+      <div class="field">
+        <label>换出</label>
+        <div class="seg" id="fxFromSeg">
+          <button type="button" data-c="CNY" aria-pressed="true">人民币</button>
+          <button type="button" data-c="USD" aria-pressed="false">美元</button>
+          <button type="button" data-c="ARS" aria-pressed="false">比索</button>
+        </div>
+        <input class="input input--num" id="fxGive" type="number" inputmode="decimal" step="0.01" min="0" placeholder="换出多少">
+      </div>
+
+      <div class="field">
+        <label>换入</label>
+        <div class="seg" id="fxToSeg">
+          <button type="button" data-c="ARS" aria-pressed="true">比索</button>
+          <button type="button" data-c="USD" aria-pressed="false">美元</button>
+          <button type="button" data-c="CNY" aria-pressed="false">人民币</button>
+        </div>
+        <input class="input input--num" id="fxGet" type="number" inputmode="decimal" step="0.01" min="0" placeholder="拿到多少">
+        <p class="hintrow" id="fxRateHint"></p>
+      </div>
+
+      <div class="field">
+        <label for="fxFee">手续费（人民币，可不填）</label>
+        <input class="input" id="fxFee" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+      </div>
+
+      <div class="field">
+        <label for="fxNote">备注（可不填）</label>
+        <input class="input" id="fxNote" type="text" placeholder="比如：机场兑换点，2000 面额">
+      </div>
+    </form>
+    <div class="formfoot">
+      <button class="btn" type="button" id="fxCancel">取消</button>
+      <button class="btn btn--solid" type="button" id="fxSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
