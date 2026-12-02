@@ -10,6 +10,7 @@
 index.html                 页面骨架
 assets/style.css           样式（配色、字体、版式 token 都在顶部 :root）
 assets/data.js             所有文案：行程、城市介绍、航班、贴士、分类
+assets/spots.js            景点库：32 处景点的介绍、西文名和地图查询串
 assets/app.js              逻辑：路线图、天气、账本、待办、收藏
 images/*.webp              5 张照片（已裁切压缩，合计约 600 KB）
 icons/*.png                主屏幕图标
@@ -84,6 +85,8 @@ python3 tools/build_single.py
 | 想改什么 | 改哪里 |
 | --- | --- |
 | 主标题、日期、天数 | `assets/data.js` 顶部 `TRIP` |
+| 每日行程的时段与景点 | `assets/data.js` 的 `DAYS`（`s` 里是景点 id） |
+| 景点介绍、导航地名 | `assets/spots.js` |
 | 每日安排 | `DAYS` 数组，`d: 0` 是 1/29 |
 | 城市介绍 | `CITIES`，`sections` 里 `p` 是段落、`list` 是条目 |
 | 航班 | `FLIGHTS_INTL` / `FLIGHTS_DOM`，`at` 字段用于首页「下一段」倒计时 |
