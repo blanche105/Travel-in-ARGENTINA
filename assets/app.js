@@ -930,7 +930,7 @@
   /* 老设备上已经存过一份贴士，这里做一次幂等修正：删掉「小费」一条、
      把「伊瓜苏会湿」改为「伊瓜苏防水」、同步机场那条的日期 */
   function migrateTips(list) {
-    return list
+    const out = list
       .filter((t) => t.h !== "小费给 10%")
       .map((t) => {
         if (t.h === "伊瓜苏会湿") t.h = "伊瓜苏防水";
@@ -944,6 +944,24 @@
         }
         return t;
       });
+
+    /* 更早存的清单里根本没有「公园门票」这条，补一条在「冰川装备」后面 */
+    if (!out.some((t) => t.h === "公园门票另买")) {
+      const seed = DEFAULT_TIPS.find(([h]) => h === "公园门票另买");
+      if (seed) {
+        const [h, p, ic, a] = seed;
+        const at = out.findIndex((t) => t.h === "冰川装备");
+        out.splice(at >= 0 ? at + 1 : out.length, 0, {
+          id: uid(),
+          h,
+          p,
+          ic,
+          fixed: true,
+          ...(a || {}),
+        });
+      }
+    }
+    return out;
   }
 
   function renderTips() {
