@@ -10,9 +10,9 @@
 index.html                 页面骨架
 assets/style.css           样式（配色、字体、版式 token 都在顶部 :root）
 assets/data.js             所有文案：行程、城市介绍、航班、贴士、分类
-assets/spots.js            景点库：32 处景点的介绍、西文名和地图查询串
+assets/spots.js            景点库：37 处景点的介绍、西文名和地图查询串
 assets/app.js              逻辑：路线图、天气、账本、待办、收藏
-images/*.webp              5 张照片（已裁切压缩，合计约 600 KB）
+images/*.webp              7 张照片（已裁切压缩，合计约 900 KB）
 icons/*.png                主屏幕图标
 sw.js                      离线缓存
 manifest.webmanifest       PWA 配置

@@ -385,7 +385,7 @@
     $("#cityRail").innerHTML = CITIES.map(
       (c) => `
       <button class="ccard" type="button" data-city="${c.id}" aria-label="查看${esc(c.name)}介绍">
-        <img src="${c.cover}" alt="${esc(c.coverAlt)}" loading="lazy" decoding="async" width="900" height="1200">
+        <img src="${c.cover}" alt="${esc(c.coverAlt)}" loading="lazy" decoding="async">
         <span class="ccard__body">
           <span class="ccard__latin">${esc(c.latin)}</span>
           <span class="ccard__name">${esc(c.name)}</span>
@@ -405,9 +405,11 @@
     if (!c) return;
     $("#citySheetTitle").textContent = c.name;
     const body = c.sections
-      .map((s) => {
-        if (s.p) return `<div class="csec"><h3>${esc(s.h)}</h3>${s.p.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
-        return `<div class="csec"><h3>${esc(s.h)}</h3><ul>${s.list.map((li) => `<li>${esc(li)}</li>`).join("")}</ul></div>`;
+      .map((sec) => {
+        const cls = "csec" + (sec.note ? " csec--note" : "");
+        if (sec.p)
+          return `<div class="${cls}"><h3>${esc(sec.h)}</h3>${sec.p.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`;
+        return `<div class="${cls}"><h3>${esc(sec.h)}</h3><ul>${sec.list.map((li) => `<li>${esc(li)}</li>`).join("")}</ul></div>`;
       })
       .join("");
 
@@ -654,7 +656,7 @@
     </div>`;
   }
 
-  function blockHtml(b) {
+  function blockHtml(b, i, dayId) {
     const isTime = /^\d{1,2}:\d{2}$/.test(b.t);
     const spots = (b.s || []).filter((id) => SPOTS[id]);
     return `<div class="dayblk">
@@ -662,6 +664,14 @@
       <div class="dayblk__b">
         <div class="dayblk__h">${esc(b.h)}</div>
         ${b.x ? `<p class="dayblk__x">${esc(b.x)}</p>` : ""}
+        ${
+          b.sheet
+            ? `<button class="dayblk__more" type="button" data-info="${dayId}:${i}">
+                 <span>${esc(b.sheet.cta || "查看行程安排")}</span>
+                 <span aria-hidden="true">›</span>
+               </button>`
+            : ""
+        }
         ${
           b.a
             ? `<a class="dayblk__link" href="${esc(b.a.u)}" target="_blank" rel="noopener">${esc(b.a.t)} ↗</a>`
@@ -685,7 +695,7 @@
         <span class="daypanel__city">${esc(day.city)}</span>
         <h3>${esc(day.title)}</h3>
       </div>
-      <div class="dayblocks">${day.blocks.map(blockHtml).join("")}</div>
+      <div class="dayblocks">${day.blocks.map((b, i) => blockHtml(b, i, day.d)).join("")}</div>
       ${
         drive.length > 1 && sameCity
           ? `<a class="dayroute" href="${MAPS.route(drive.map((id) => SPOTS[id].q))}"
@@ -701,6 +711,39 @@
     renderDayRail(day.d);
   }
 
+  function openInfo(dayId, idx) {
+    const day = DAYS.find((x) => x.d === dayId);
+    const b = day && day.blocks[idx];
+    if (!b || !b.sheet) return;
+    const s = b.sheet;
+    const steps = (s.steps || [])
+      .map(
+        ([t, h, x]) => `<li>
+          <span class="tline__t">${esc(t)}</span>
+          <span class="tline__b"><b>${esc(h)}</b>${x ? `<span>${esc(x)}</span>` : ""}</span>
+        </li>`
+      )
+      .join("");
+    $("#infoSheetTitle").textContent = s.title || b.h;
+    $("#infoSheetBody").innerHTML = `
+      ${s.img ? `<figure class="sheetfig"><img src="${s.img}" alt="${esc(s.imgAlt || "")}" decoding="async">${s.imgCap ? `<figcaption>${esc(s.imgCap)}</figcaption>` : ""}</figure>` : ""}
+      ${s.meta ? `<div class="infometa">${esc(s.meta)}</div>` : ""}
+      ${steps ? `<ol class="tline">${steps}</ol>` : ""}
+      ${
+        (s.paras || []).length
+          ? `<div class="csec">${s.paras.map((p) => `<p>${esc(p)}</p>`).join("")}</div>`
+          : ""
+      }
+      ${s.note ? `<div class="csec csec--note"><h3>提示</h3><p>${esc(s.note)}</p></div>` : ""}
+      ${
+        s.link
+          ? `<div class="spotact"><a class="btn spotact__alt" href="${esc(s.link.u)}" target="_blank" rel="noopener">${esc(s.link.t)} ↗</a></div>`
+          : ""
+      }`;
+    $("#infoSheetBody").scrollTop = 0;
+    openSheet($("#infoSheet"));
+  }
+
   function openSpot(id) {
     const sp = SPOTS[id];
     if (!sp) return;
@@ -708,6 +751,7 @@
     const meta = [sp.c, where ? `Day ${where.d} · ${where.t}` : ""].filter(Boolean);
     $("#spotSheetTitle").textContent = sp.n;
     $("#spotSheetBody").innerHTML = `
+      ${sp.img ? `<figure class="sheetfig"><img src="${sp.img}" alt="${esc(sp.imgAlt || "")}" decoding="async">${sp.imgCap ? `<figcaption>${esc(sp.imgCap)}</figcaption>` : ""}</figure>` : ""}
       <div class="spothead">
         <div class="spothead__latin">${esc(sp.l)}</div>
         <div class="spothead__meta">${esc(meta.join(" · "))}</div>
@@ -720,6 +764,11 @@
       </div>
       <div class="spotact">
         <a class="btn btn--solid" href="${MAPS.dir(sp.q)}" target="_blank" rel="noopener">在地图中导航</a>
+        ${
+          sp.more
+            ? `<a class="btn spotact__alt" href="${esc(sp.more.u)}" target="_blank" rel="noopener">${esc(sp.more.t)} ↗</a>`
+            : ""
+        }
       </div>`;
     $("#spotSheetBody").scrollTop = 0;
     openSheet($("#spotSheet"));
@@ -732,6 +781,12 @@
       if (b) renderDay(Number(b.dataset.day));
     });
     $("#dayPanel").addEventListener("click", (e) => {
+      const info = e.target.closest("[data-info]");
+      if (info) {
+        const [d, i] = info.dataset.info.split(":");
+        openInfo(Number(d), Number(i));
+        return;
+      }
       const b = e.target.closest("[data-spot]");
       if (b) openSpot(b.dataset.spot);
     });
@@ -869,7 +924,7 @@
      贴士
      ============================================================ */
   function tipsSeed() {
-    return DEFAULT_TIPS.map(([h, p, ic]) => ({ id: uid(), h, p, ic, fixed: true }));
+    return DEFAULT_TIPS.map(([h, p, ic, a]) => ({ id: uid(), h, p, ic, fixed: true, ...(a || {}) }));
   }
 
   /* 老设备上已经存过一份贴士，这里做一次幂等修正：删掉「小费」一条、
@@ -881,6 +936,12 @@
         if (t.h === "伊瓜苏会湿") t.h = "伊瓜苏防水";
         if (t.h === "别走错机场" && /2\/8 早班机从 EZE 出发/.test(t.p))
           t.p = "国际在 EZE，境内多在 AEP，两边相距约 1 小时。2/8 去程与 2/9 回程都在 EZE，去程 04:00 前动身。";
+        /* 门票那条补上真实票价与官方购票链接 */
+        if (t.h === "公园门票另买" && !t.u) {
+          t.p = "冰川（含 El Chaltén）一日票 ARS 50,000、火地岛 40,000、伊瓜苏 60,000，都是外国游客价（2026 年）。官网可提前买，入口扫码验票，护照随身带。";
+          t.u = "https://ventaweb.apn.gob.ar/reserva";
+          t.t = "ventaweb.apn.gob.ar · 国家公园购票";
+        }
         return t;
       });
   }
@@ -894,6 +955,11 @@
         <div class="tip__b">
           <div class="tip__h">${esc(t.h)}</div>
           <div class="tip__p">${esc(t.p)}</div>
+          ${
+            t.u
+              ? `<a class="tip__a" href="${esc(t.u)}" target="_blank" rel="noopener">${esc(t.t || t.u)} ↗</a>`
+              : ""
+          }
         </div>
         <button class="iconbtn" type="button" data-deltip="${t.id}" aria-label="删除">✕</button>
       </div>`

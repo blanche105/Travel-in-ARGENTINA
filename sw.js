@@ -1,7 +1,7 @@
 /* 离线缓存：首次打开后整站可用，断网也能点开
    ⚠️ 每次改了页面（index.html / assets / images），把下面的 VERSION 加一，
       手机下次打开才会拉到新版本。否则会一直用缓存里的旧页面。 */
-const VERSION = "arg-2027-v18";
+const VERSION = "arg-2027-v25";
 const CORE = [
   "./",
   "index.html",
@@ -15,6 +15,8 @@ const CORE = [
   "images/calafate.webp",
   "images/ushuaia.webp",
   "images/iguazu.webp",
+  "images/glaciar-trek.webp",
+  "images/pinguinos.webp",
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];
